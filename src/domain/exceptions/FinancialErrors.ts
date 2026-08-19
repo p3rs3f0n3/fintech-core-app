@@ -1,4 +1,4 @@
-import { DomainError } from './DomainError.js'; // preguntarle al profe si hay problema con el .js
+import { DomainError } from './DomainError'; // preguntarle al profe si hay problema con el .js
 
 export class InsufficientBalanceError extends DomainError {
   constructor(accountId: string) {

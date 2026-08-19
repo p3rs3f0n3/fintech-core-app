@@ -1,4 +1,4 @@
-import { DomainError, InvalidPropValueError } from '../exceptions/DomainError.js';
+import { DomainError, InvalidPropValueError } from '../exceptions/DomainError';
 
 export interface UserProps {
   id: string;
@@ -17,11 +17,23 @@ export class User {
   }
 
   public static create(props: UserProps): User {
+
     // Invariante de Dominio: Un usuario no puede existir con un correo mal formado
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(props.email)) {
-      throw new InvalidPropValueError('El formato del correo electrónico es estructuralmente inválido.');
+      throw new InvalidPropValueError(`El formato del correo electrónico ${props.email} es estructuralmente inválido.`);
     }
+
+    //Validar que el nombre no llegue vacio
+    if (props.fullName.trim().length === 0) {
+      throw new InvalidPropValueError(`El nombre completo ${props.fullName} no puede estar vacío.`);
+    }
+
+    //Validar que la contraseña tenga minimo 8 caracteres
+    if (props.passwordHash.length < 8) {
+      throw new InvalidPropValueError('La contraseña debe tener al menos 8 caracteres.');
+    }
+
     return new User(props);
   }
 
