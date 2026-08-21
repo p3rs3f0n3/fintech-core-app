@@ -1,38 +1,45 @@
 
-import { InvalidPropValueError} from '../exceptions/DomainError';
+import { InvalidPropValueError } from '../exceptions/DomainError';
 import { Decimal } from 'decimal.js';
+import { Transaction, TransactionProps } from './Transaction copy';
 
-export interface AccountProps {
-  id: string;
-  accountNumber: string;
-  balance: Decimal;
-  userId: string;
-  status: AccountStatus;
-  createdAt: Date;
-}
 
 export type AccountStatus = "ACTIVE" | "FROZEN";
+
+export interface AccountProps {
+    id: string;
+    accountNumber: string;
+    balance: Decimal;
+    userId: string;
+    status: AccountStatus;
+    createdAt: Date;
+}
 
 export class Account {
 
     private readonly props: AccountProps;
 
     protected constructor(props: AccountProps) {
-      this.props = props;
+        this.props = props;
     }
 
     public static create(props: AccountProps): void {
-      
-      // El balance inicial de la cuenta no debe ser cero
-      if (props.balance.absoluteValue().equals(0)) {
-        throw new InvalidPropValueError(`La cuenta ${props.accountNumber} no puede tener un balance inicial de cero.`);
-      }
+        
+        // El balance inicial de la cuenta no debe ser cero
+        if (props.balance.absoluteValue().equals(0)) {
+            throw new InvalidPropValueError(`La cuenta ${props.accountNumber} no puede tener un balance inicial de cero.`);
+        }
 
-      // El Id del usuario debe existir y no puede ser vacío
-      if (!props.userId || props.userId.trim() === "") {
-        throw new InvalidPropValueError(`El Id del usuario ${props.userId} no puede estar vacío.`);
-      }
+        // El Id del usuario debe existir y no puede ser vacío
+        if (!props.userId || props.userId.trim() === "") {
+            throw new InvalidPropValueError(`El Id del usuario ${props.userId} no puede estar vacío.`);
+        }
+    }
 
+    public static validateAmmount(props: TransactionProps, errorMessage: string): void {
+        if (props.ammount.lte(0)) {
+          throw new InvalidPropValueError(errorMessage);
+        }
     }
 
     get id(): string { return this.props.id; }
@@ -47,3 +54,30 @@ export class Account {
 // ==========================================
 // SUBCLASES (Extensiones del Dominio)
 // ==========================================
+
+export interface DepositProps extends AccountProps {
+    amount: Decimal;
+}
+
+export class Deposit extends Account {
+
+    private readonly amount: Decimal;
+
+    private constructor(props: DepositProps) {
+        super(props);
+        this.amount = props.amount;
+    }
+
+    public static create(props: DepositProps): Deposit {
+        Account.create(props, "El monto del depósito debe ser mayor que cero.");
+        return new Deposit(props);
+    }
+}
+
+export interface withdrawalProps extends AccountProps {
+    amount: Decimal;
+}
+
+export interface freezeProps extends AccountProps {
+    amount: Decimal;
+}

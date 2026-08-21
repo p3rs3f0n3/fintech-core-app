@@ -3,6 +3,8 @@
 import { Decimal } from "decimal.js";
 import { InvalidPropValueError } from "../exceptions/DomainError";
 
+export type TransactionStatus = "PENDING" | "COMPLETED" | "FAILED";
+
 export interface TransactionProps {
   id: string;
   ammount: Decimal;
@@ -10,8 +12,6 @@ export interface TransactionProps {
   description: string;
   createdAt: Date;
 }
-
-export type TransactionStatus = "PENDING" | "COMPLETED" | "FAILED";
 
 export abstract class Transaction {
   private readonly props: TransactionProps;
