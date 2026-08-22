@@ -1,8 +1,6 @@
-
 import { InvalidPropValueError } from '../exceptions/DomainError';
 import { Decimal } from 'decimal.js';
 import { Transaction, TransactionProps } from './Transaction copy';
-
 
 export type AccountStatus = "ACTIVE" | "FROZEN";
 
@@ -16,14 +14,13 @@ export interface AccountProps {
 }
 
 export class Account {
-
     private readonly props: AccountProps;
 
     protected constructor(props: AccountProps) {
         this.props = props;
     }
 
-    public static create(props: AccountProps): void {
+    public static create(props: AccountProps, p0: string): Account {
         
         // El balance inicial de la cuenta no debe ser cero
         if (props.balance.absoluteValue().equals(0)) {
@@ -34,6 +31,8 @@ export class Account {
         if (!props.userId || props.userId.trim() === "") {
             throw new InvalidPropValueError(`El Id del usuario ${props.userId} no puede estar vacío.`);
         }
+
+        return new Account(props);
     }
 
     public static validateAmmount(props: TransactionProps, errorMessage: string): void {
@@ -60,7 +59,6 @@ export interface DepositProps extends AccountProps {
 }
 
 export class Deposit extends Account {
-
     private readonly amount: Decimal;
 
     private constructor(props: DepositProps) {
@@ -72,6 +70,8 @@ export class Deposit extends Account {
         Account.create(props, "El monto del depósito debe ser mayor que cero.");
         return new Deposit(props);
     }
+
+    get amountAccount(): Decimal { return this.amount; }
 }
 
 export interface withdrawalProps extends AccountProps {

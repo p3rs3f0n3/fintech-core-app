@@ -1,6 +1,7 @@
 import { Decimal } from 'decimal.js';
 import { DomainError } from '../exceptions/DomainError';
 import { InvalidAmountError } from '../exceptions/FinancialErrors';
+import { InvalidPropValueError } from '../exceptions/DomainError';
 
 export type TransactionStatus = 'PENDING' | 'COMPLETED' | 'FAILED';
 
@@ -92,7 +93,7 @@ export class Transfer extends Transaction {
     super(props);
     // Invariante de fraude básico
     if (sourceId === destId) {
-        throw new DomainError("Alerta de Operación: No se permiten transferencias hacia la misma cuenta de origen.");
+        throw new InvalidPropValueError("Alerta de Operación: No se permiten transferencias hacia la misma cuenta de origen.");
     }
     this.sourceAccountId = sourceId;
     this.destinationAccountId = destId;
